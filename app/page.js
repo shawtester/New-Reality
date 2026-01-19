@@ -3,6 +3,7 @@ import {
   getProducts,
 } from "@/lib/firestore/products/read_server";
 import Header from "./components/Header";
+import SearchCard from "./components/SearchCard";
 import FeaturedProductSlider from "./components/Sliders";
 import Collections from "./components/Collections";
 import { getCollections } from "@/lib/firestore/collections/read_server";
@@ -29,6 +30,7 @@ export default async function Home() {
   return (
     <main className="w-screen h-screen overflow-x-hidden overflow-y-auto">
       <Header />
+      <SearchCard />
       <FeaturedProductSlider featuredProducts={featuredProducts} />
       <Collections collections={collections} />
       <Categories categories={categories} />
