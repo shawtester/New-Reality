@@ -1,79 +1,60 @@
-import { db } from "@/lib/firebase";
-import {
-  collection,
-  deleteDoc,
-  doc,
-  setDoc,
-  Timestamp,
-} from "firebase/firestore";
+import { db, storage } from "@/lib/firebase";
+import { collection, deleteDoc, doc, setDoc, Timestamp } from "firebase/firestore";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
-/* ================= CREATE ================= */
 export const createNewProperty = async ({ data }) => {
   if (!data?.title) throw new Error("Project name is required");
   if (!data?.location) throw new Error("Location is required");
-  // ❌ categoryId validation REMOVED
 
   const newId = doc(collection(db, "ids")).id;
 
+  let imageURL = "";
+
+  if (data.image) {
+    const storageRef = ref(storage, `properties/${newId}`);
+    await uploadBytes(storageRef, data.image);
+    imageURL = await getDownloadURL(storageRef);
+  }
+
   await setDoc(doc(db, `properties/${newId}`), {
     id: newId,
-
-    /* ===== BASIC ===== */
     title: data.title,
     slug: data.slug || "",
     location: data.location,
-    address: data.address || "",
-
-    /* ===== CATEGORY / TYPE (OPTIONAL) ===== */
-    categoryId: data.categoryId || "",
-    propertyType: data.propertyType || "",
-
-    /* ===== PROJECT TAG ===== */
-    projectTag: data.projectTag || "normal", // new_launch | trending | featured
-
-    /* ===== DETAILS ===== */
-    developerName: data.developerName || "",
+    developer: data.developer || "",
+    areaRange: data.areaRange || "",
     reraNumber: data.reraNumber || "",
-
-    /* ===== PRICE ===== */
-    minPrice: data.minPrice || 0,
-    maxPrice: data.maxPrice || 0,
-    areaSqft: data.areaSqft || 0,
-
-    /* ===== CONFIG ===== */
+    lastUpdated: data.lastUpdated || "",
     configurations: data.configurations || [],
+    priceRange: data.priceRange || "",
+    image: imageURL,
 
-    /* ===== CONTENT ===== */
-    overviewDescription: data.overviewDescription || "",
+    overview: {
+      title: data.overview?.title || "",
+      subtitle: data.overview?.subtitle || "",
+      description: data.overview?.description || "",
+    },
 
-    /* ===== AMENITIES / GALLERY ===== */
+    floorPlans: data.floorPlans || [],
     amenities: data.amenities || [],
+    locationPoints: data.locationPoints || [],
+    faq: data.faq || [],
+    disclaimer: data.disclaimer || "",
     gallery: data.gallery || [],
 
-    /* ===== FLAGS ===== */
     isActive: true,
-
     timestampCreate: Timestamp.now(),
   });
 };
 
-/* ================= UPDATE ================= */
 export const updateProperty = async ({ data }) => {
-  if (!data?.id) throw new Error("Property ID is required");
-
   await setDoc(
     doc(db, `properties/${data.id}`),
-    {
-      ...data,
-      timestampUpdate: Timestamp.now(),
-    },
+    { ...data, timestampUpdate: Timestamp.now() },
     { merge: true }
   );
 };
 
-/* ================= DELETE ================= */
 export const deleteProperty = async ({ id }) => {
-  if (!id) throw new Error("Property ID is required");
-
   await deleteDoc(doc(db, `properties/${id}`));
 };

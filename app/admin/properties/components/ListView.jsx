@@ -1,7 +1,7 @@
 "use client";
 
 import { useProperties } from "@/lib/firestore/products/read";
-import { Button, CircularProgress } from "@nextui-org/react";
+import { Button, CircularProgress, Badge } from "@nextui-org/react";
 import { Edit2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -23,9 +23,7 @@ export default function ListView() {
   });
 
   const handleNext = () => {
-    if (lastSnapDoc) {
-      setLastSnapDocList((prev) => [...prev, lastSnapDoc]);
-    }
+    if (lastSnapDoc) setLastSnapDocList((prev) => [...prev, lastSnapDoc]);
   };
 
   const handlePrev = () => {
@@ -36,31 +34,15 @@ export default function ListView() {
   if (error) return <div>{error}</div>;
 
   return (
-    <div className="bg-white p-5 rounded-xl">
-      <table className="w-full border-separate border-spacing-y-2">
-        <thead>
-          <tr>
-            <th>SN</th>
-            <th>Title</th>
-            <th>Location</th>
-            <th>Price</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
+    <div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {data?.map((item) => (
+          <PropertyCard key={item.id} item={item} />
+        ))}
+      </div>
 
-        <tbody>
-          {data?.map((item, index) => (
-            <Row
-              key={item.id}
-              item={item}
-              index={index + lastSnapDocList.length * pageLimit}
-            />
-          ))}
-        </tbody>
-      </table>
-
-      <div className="flex justify-between mt-4">
+      {/* Pagination */}
+      <div className="flex justify-between mt-6">
         <Button
           size="sm"
           variant="bordered"
@@ -83,40 +65,79 @@ export default function ListView() {
   );
 }
 
-/* 👇👇👇 Row COMPONENT MUST BE HERE 👇👇👇 */
-
-function Row({ item, index }) {
+/* ================= Property Card ================= */
+function PropertyCard({ item }) {
   const router = useRouter();
+  const mainImage = item.gallery?.[0]?.url || "/placeholder.jpg";
 
   return (
-    <tr className="bg-gray-50">
-      <td className="px-3 py-2 text-center">{index + 1}</td>
+    <div className="bg-white rounded-xl shadow-md overflow-hidden flex flex-col">
+      {/* Image */}
+      <div className="w-full h-48 overflow-hidden rounded-t-xl">
+        <img
+          src={mainImage}
+          alt={item.title}
+          className="w-full h-full object-cover object-center"
+        />
+      </div>
 
-      <td className="px-3 py-2">{item?.title}</td>
+      {/* Content */}
+      <div className="p-4 flex flex-col justify-between flex-1">
+        <div className="space-y-2">
+          <h3 className="text-lg font-semibold truncate">{item.title}</h3>
+          <p className="text-sm text-gray-500 truncate">{item.location}</p>
+          <p className="text-sm mt-1 font-medium">
+            ₹ {item.minPrice?.toLocaleString()} – ₹ {item.maxPrice?.toLocaleString()}
+          </p>
+          <p className="text-xs text-gray-600 line-clamp-2">
+            {item.overview?.description || "No description available."}
+          </p>
 
-      <td className="px-3 py-2">{item?.location}</td>
+          {/* Developer */}
+          {item.developer && (
+            <p className="text-xs text-gray-500">
+              <strong>Developer:</strong> {item.developer}
+            </p>
+          )}
 
-      <td className="px-3 py-2">
-        ₹ {item?.minPrice} – ₹ {item?.maxPrice}
-      </td>
+          {/* Configurations */}
+          {item.configurations?.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {item.configurations.map((conf, idx) => (
+                <Badge key={idx} color="primary" variant="flat">
+                  {conf}
+                </Badge>
+              ))}
+            </div>
+          )}
 
-      <td className="px-3 py-2">
-        <span className="px-2 py-1 text-xs bg-blue-100 text-blue-600 rounded">
-          {item?.status}
-        </span>
-      </td>
+          {/* Amenities */}
+          {item.amenities?.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-1">
+              {item.amenities.map((amenity, idx) => (
+                <Badge key={idx} color="success" variant="flat">
+                  {amenity.name || amenity}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </div>
 
-      <td className="px-3 py-2 text-center">
-        <Button
-          isIconOnly
-          size="sm"
-          onClick={() =>
-            router.push(`/admin/properties/form?id=${item.id}`)
-          }
-        >
-          <Edit2 size={14} />
-        </Button>
-      </td>
-    </tr>
+        {/* Footer */}
+        <div className="flex justify-between items-center mt-4">
+          <span className="px-2 py-1 text-xs bg-blue-100 text-blue-600 rounded">
+            {item.status || "Active"}
+          </span>
+
+          <Button
+            isIconOnly
+            size="sm"
+            onClick={() => router.push(`/admin/properties/form?id=${item.id}`)}
+          >
+            <Edit2 size={14} />
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }
