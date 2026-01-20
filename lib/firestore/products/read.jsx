@@ -20,7 +20,10 @@ export function useProperties() {
             null,
             snapshot.docs.length === 0
               ? []
-              : snapshot.docs.map((doc) => doc.data())
+              : snapshot.docs.map((doc) => ({
+                  id: doc.id,
+                  ...doc.data(),
+                }))
           ),
         (err) => next(err, null)
       );

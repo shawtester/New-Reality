@@ -4,6 +4,7 @@ import {
 } from "@/lib/firestore/products/read_server";
 import Header from "./components/Header";
 import SearchCard from "./components/SearchCard";
+import NewLaunchProjects from "./components/NewLaunchProjects";
 import FeaturedProductSlider from "./components/Sliders";
 import Collections from "./components/Collections";
 import { getCollections } from "@/lib/firestore/collections/read_server";
@@ -31,6 +32,7 @@ export default async function Home() {
     <main className="w-screen h-screen overflow-x-hidden overflow-y-auto">
       <Header />
       <SearchCard />
+      <NewLaunchProjects />
       <FeaturedProductSlider featuredProducts={featuredProducts} />
       <Collections collections={collections} />
       <Categories categories={categories} />

@@ -1,61 +1,112 @@
-import { Rating } from "@mui/material";
+"use client";
+
+import { useRef } from "react";
+import Image from "next/image";
+
+const testimonials = [
+  {
+    name: "Subham Rao",
+    role: "First-time Homebuyer",
+    quote:
+      "The buying process was smooth and well-organized. From property selection to final paperwork, everything was handled professionally and transparently.",
+    avatar: "/images/aboutimg/testimonial.png",
+  },
+  {
+    name: "Krishankaa",
+    role: "Real Estate Investor",
+    quote:
+      "They guided us honestly at every step and helped us choose the right property based on our needs and budget. Truly reliable real estate consultants.",
+    avatar: "/images/aboutimg/testimonial.png",
+  },
+  {
+    name: "Atu Daga",
+    role: "Family Relocating",
+    quote:
+      "Excellent support during site visits and documentation. Their deep market knowledge made us feel confident in our investment decision.",
+    avatar: "/images/aboutimg/testimonial.png",
+  },
+  {
+    name: "Rahul Mehta",
+    role: "NRI Buyer",
+    quote:
+      "A very professional team that values customer satisfaction. Clear communication, timely updates, and great after-sales assistance throughout.",
+    avatar: "/images/aboutimg/testimonial.png",
+  },
+  {
+    name: "Ashish Dubey",
+    role: "NRI Buyer",
+    quote:
+      "They made the property buying experience stress-free with their transparent approach and expert guidance. Highly recommended for serious buyers.",
+    avatar: "/images/aboutimg/testimonial.png",
+  },
+  {
+    name: "Preeti Singh",
+    role: "NRI Buyer",
+    quote:
+      "From the first call to final possession, the service quality was outstanding. They focus on long-term relationships, not just sales.",
+    avatar: "/images/aboutimg/testimonial.png",
+  },
+];
 
 export default function CustomerReviews() {
-  const list = [
-    {
-      name: "Penny albritoon",
-      message:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
-      rating: 4.5,
-      imageLink:
-        "https://emilly-store1.myshopify.com/cdn/shop/files/bakery-testi-1.jpg?v=1721992196&width=512",
-    },
-    {
-      name: "Oscar Nommanee",
-      message:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
-      rating: 5,
-      imageLink:
-        "https://emilly-store1.myshopify.com/cdn/shop/files/bakery-testi-5.jpg?v=1721992196&width=512",
-    },
-    {
-      name: "Emma Watsom",
-      message:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt",
-      rating: 4.5,
-      imageLink:
-        "https://emilly-store1.myshopify.com/cdn/shop/files/bakery-testi-6.jpg?v=1721992197&width=512",
-    },
-  ];
+  const scrollRef = useRef(null);
+
   return (
-    <section className="flex justify-center">
-      <div className="w-full p-5 md:max-w-[900px] flex flex-col gap-3">
-        <h1 className="text-center font-semibold text-xl">
-          Our customers love
-        </h1>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {list?.map((item) => {
-            return (
-              <div className="flex flex-col gap-2 p-4 rounded-lg justify-center items-center border">
-                <img
-                  src={item?.imageLink}
-                  className="h-32 w-32 rounded-full object-cover"
-                  alt=""
-                />
-                <h1 className="text-sm font-semibold">{item?.name}</h1>
-                <Rating
-                  size="small"
-                  name="customer-rating"
-                  defaultValue={item?.rating}
-                  precision={item?.rating}
-                  readOnly
-                />
-                <p className="text-sm text-gray-500 text-center">
-                  {item?.message}
-                </p>
+    <section className="bg-[#F7F9FC] py-12">
+      <div className="max-w-7xl mx-auto px-4">
+
+        {/* HEADING */}
+        <div className="text-center mb-12">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-gray-900">
+            What Our Clients Say{" "}
+            <span className="text-[#DBA40D]">About Us</span>
+          </h2>
+          <p className="mt-4 text-gray-500 max-w-2xl mx-auto text-sm sm:text-base">
+            Real stories from families and investors who trusted Neev Realty.
+          </p>
+        </div>
+
+        {/* SLIDER */}
+        <div
+          ref={scrollRef}
+          className="flex gap-6 overflow-x-auto scrollbar-hide scroll-smooth px-2"
+        >
+          {testimonials.map((item, index) => (
+            <article
+              key={index}
+              className="w-[85%] sm:w-[70%] lg:w-[32%] flex-shrink-0 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex flex-col"
+            >
+              {/* USER */}
+              <div className="flex items-center gap-4 mb-6">
+                <div className="relative w-12 h-12 rounded-full overflow-hidden">
+                  <Image
+                    src={item.avatar}
+                    alt={item.name}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900">
+                    {item.name}
+                  </h3>
+                  <p className="text-sm text-gray-500">{item.role}</p>
+                </div>
               </div>
-            );
-          })}
+
+              {/* MESSAGE */}
+              <p className="text-sm text-gray-600 leading-relaxed flex-1">
+                {item.quote}
+              </p>
+
+              {/* STARS */}
+              <div className="flex gap-1 mt-6 text-[#DBA40D]">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <span key={i} className="text-lg">★</span>
+                ))}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
